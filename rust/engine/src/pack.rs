@@ -236,9 +236,7 @@ fn encode_lanes<T: Lane>(kind: Kind, data: &[u8], base: Option<&[u8]>, older: Op
 /// The canonical bytes of an array coded as `mode` against its base (and the base's base).
 #[cfg(any(feature = "player", test))]
 pub(crate) fn decode(kind: Kind, mode: u8, blob: &[u8], base: Option<&[u8]>, older: Option<&[u8]>) -> Result<Vec<u8>, String> {
-    use std::io::Read;
-    let mut bytes = Vec::new();
-    ruzstd::decoding::StreamingDecoder::new(blob).map_err(|e| e.to_string())?.read_to_end(&mut bytes).map_err(|e| e.to_string())?;
+    let bytes = zrip::decompress(blob).map_err(|e| e.to_string())?;
     match kind.width() {
         8 => decode_lanes::<u64>(kind, mode, &bytes, base, older),
         1 => decode_lanes::<u8>(kind, mode, &bytes, base, older),

@@ -22,7 +22,7 @@ render = ["dep:wgpu", "dep:ash", "dep:libc", "dep:dxc", "dep:windows-sys"]
 export = ["render", "dep:rusty_aac", "dep:x264"]
 typeset = ["dep:typst", "dep:typst-kit", "dep:typst-layout", "dep:ttf-parser", "dep:unicode-segmentation", "dep:icu_segmenter", "dep:mitex", "dep:mitex-spec-gen", "dep:bincode", "dep:memmap2", "dep:dirs"]
 # the player (src/player.rs): takes played on a clock, with a face and a sound, on any screen
-player = ["render", "dep:ruzstd", "dep:serde", "dep:serde_json", "dep:rustybuzz", "dep:ttf-parser", "dep:unicode-bidi", "dep:unicode-segmentation", "dep:web-time"]
+player = ["render", "dep:zrip", "dep:serde", "dep:serde_json", "dep:rustybuzz", "dep:ttf-parser", "dep:unicode-bidi", "dep:unicode-segmentation", "dep:web-time"]
 window = ["python", "typeset", "player", "dep:winit", "dep:cpal"]
 web = ["player", "dep:wasm-bindgen", "dep:wasm-bindgen-futures", "dep:js-sys", "dep:web-sys", "dep:console_error_panic_hook"]
 
@@ -50,9 +50,9 @@ mitex = { git = "https://github.com/mitex-rs/mitex", tag = "0.2.7", optional = t
 mitex-spec-gen = { path = "../mitex-spec-gen", optional = true }
 # the H.264 encoder: x264 built from its source (fetched), with NASM from its source
 x264 = { path = "../x264", optional = true }
-# a take's arrays compressed (src/pack.rs), and decompressed in the browser in pure Rust
+# a take's arrays compressed (src/pack.rs), and decompressed by the player in pure Rust
 zstd = { version = "0.14", default-features = false, optional = true }
-ruzstd = { version = "0.9", optional = true }
+zrip = { version = "0.8.31", default-features = false, features = ["simd"], optional = true }
 # the player's face set in lines, shaped as Typst shapes them (src/text.rs), each line's runs in
 # reading order; its notes read; its clock the same in a window and a page
 rustybuzz = { version = "0.20.1", optional = true }
@@ -90,7 +90,7 @@ wasm-bindgen-test = "=0.3.78"
 
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
 zstd = { version = "0.14", default-features = false }
-ruzstd = "0.9"
+zrip = { version = "0.8.31", default-features = false, features = ["simd"] }
 
 [build-dependencies]
 dxc = { path = "../dxc", optional = true }
