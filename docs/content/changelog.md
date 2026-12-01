@@ -42,6 +42,7 @@ The notable changes to ManimGX, release by release. The format follows
 - Take NumPy out of the package: a scene imports it itself (`import numpy as np`), and `from manimgx import *` no longer brings `np`.
 - Make the voices' names the package's, as every other name is: `m.Fal`, `m.Voice`, `m.Word`, `m.timed`, `m.estimate` and `m.cached`, where they were `m.voices.Fal` and `manimgx.audio.Voice`. `m.voices` is gone.
 - Name the settings' module `manimgx.settings`. `manimgx.config` is the settings themselves, as `m.config` is: after `import manimgx.config`, `manimgx.config.Config` failed.
+- Draw a take's frames faster in the player, in a window and on a page, and seek faster most of all: its arrays are decoded with zrip instead of ruzstd, whose decoding took most of the time a frame took to make. The frames are the same.
 
 ### Fixed
 
