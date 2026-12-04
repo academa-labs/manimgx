@@ -57,6 +57,19 @@ Look at the pictures and fix unintended overlap or clipping; use `-t 0.5,end` to
 particular moments. These are sampled checks, and 3D scenes receive storyboards without
 2D layout checks. Review the draft's motion as well as its still frames.
 
+While iterating on one moment of a long scene, render only that window instead of paying
+for the whole video: `--from`/`--to` (seconds), or `--plays A[-B]` naming plays as the
+storyboard numbers them, both ends included (`--plays 3-6`). The scene still runs from its
+start, since what the window shows depends on what came before it, but it stops at the
+window's end — the first play, wait, `say` or section past it never runs — and only the
+window's frames are drawn and encoded, so a window is far quicker than a full render. Its
+sound and captions are the whole film's, cut to the window, but for what that next play
+would have placed; it writes no storyboard, so render the scene whole for the final video.
+
+```sh
+manimgx render scene.py CircleArea --from 9 --to 14 -o draft.mp4
+```
+
 Render the final video at the user's requested size and frame rate (`-r WIDTHxHEIGHT`
 and `--fps RATE`). Without those options, export is 1920×1080 at 60 fps. Include the output
 path and the scene source when delivering it.
