@@ -1,6 +1,7 @@
 """Visible scene content and its layout diagnostics."""
 
 import inspect
+import re
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from pathlib import Path
@@ -283,6 +284,9 @@ BACKDROPS = {"BackgroundRectangle"}
 TOUCH = 0.03
 # pixels tall at 1080p, a video whose short side is 1080 px: text below this is hard to read
 SMALL = 20
+# a text of punctuation and spaces only (no letter, digit or CJK): its ink height says
+# nothing about whether a label is readable
+PUNCTUATION_ONLY = re.compile(r"^[\W_]+$")
 
 
 type Moment = tuple[Fraction, tuple[str, int] | None]  # time and source location
@@ -423,6 +427,8 @@ def at(seen: View) -> list[Problem]:
             if common > 1e-4 and common > 0.05 * min(_area(a.box), _area(b.box)):
                 now.append(Problem("overlap", a, b, "texts overlap"))
     for a in texts:
+        if a.text is not None and PUNCTUATION_ONLY.match(a.text):
+            continue  # a full stop is not a label
         tall = (a.box[3] - a.box[1]) * px_per_unit
         if tall < SMALL:
             now.append(
