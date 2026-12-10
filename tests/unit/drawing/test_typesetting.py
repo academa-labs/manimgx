@@ -581,7 +581,7 @@ def test_blank_lines_are_empty_lines() -> None:
     assert [len(line) for line in paragraph] == [0, 3, 0, 3, 0]
 
 
-def _set(text: m.Text) -> tuple[list[int], bool]:
+def _set(text: m.Typst) -> tuple[list[int], bool]:
     """The glyph ids the engine set a text in, and whether it read the system's fonts."""
     preamble = tc.TYPST_TEMPLATE.format(
         text_size=tc.TYPST_COMPILATION_FONT_SIZE, preamble=text.typst_preamble
@@ -612,3 +612,16 @@ def test_every_script_is_set_in_a_font_manimgx_ships(text: str, font: str) -> No
 
 def test_a_system_font_is_read_only_by_name() -> None:
     assert _set(m.Text("Hi", font="Open Sans"))[1]
+
+
+@pytest.mark.parametrize("font", ["", "serif", "Open Sans"])
+def test_devanagari_is_set_in_noto_with_its_conjuncts(font: str) -> None:
+    # New Computer Modern has Devanagari letters but forms no conjuncts with them
+    for word in ("प्रश्न", "क्षेत्र", "लहरें"):
+        assert _set(m.Text(word, font=font))[0] == _set(m.Text(word, font="sans"))[0]
+
+
+def test_latin_stays_in_the_default_face_beside_devanagari() -> None:
+    latin = _set(m.Text("Hindi", font=""))[0]
+    assert latin == _set(m.Typst('#text(font: "New Computer Modern")[Hindi]'))[0]
+    assert _set(m.Text("Hindi प्रश्न"))[0][: len(latin)] == latin
