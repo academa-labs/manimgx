@@ -624,9 +624,10 @@ class Scene:
         It does nothing unless overridden.
         """
 
-    @staticmethod
-    def _fps() -> Fraction:
-        return clock.rational(config.frame_rate)
+    def _fps(self) -> Fraction:
+        # the film's, fixed as it began: a rate set in `construct` would desynchronize the
+        # scene's frames from the video's
+        return self.film.fps
 
     def render(
         self,

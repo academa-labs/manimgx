@@ -209,6 +209,20 @@ def test_the_scene_and_film_keep_the_same_fractional_frame_rate() -> None:
     assert film.frame_count == 2
 
 
+@pytest.mark.config(frame_rate=60)
+def test_the_scene_keeps_the_frame_rate_its_film_began_with() -> None:
+    def story(s: m.Scene) -> None:
+        m.config.frame_rate = 30  # too late: the film began at 60
+        s.wait(0.5)
+        s.wait(1.5)
+
+    made = scene(story)
+    film = made.render()
+    assert film.fps == 60
+    assert made.clock == 2
+    assert film.frame_count == 121  # two seconds at 60, and the closing frame
+
+
 @pytest.mark.parametrize("fps", [7, 10, 24])
 def test_a_wait_that_stops_ends_at_its_instant(fps: int) -> None:
     ends: list[tuple[float, float]] = []
