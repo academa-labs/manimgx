@@ -585,6 +585,12 @@ class MathTypst(Typst):
 DEFAULT_FONT = (  # embedded in Typst: identical text on every machine
     "New Computer Modern"
 )
+# New Computer Modern has Devanagari letters but forms no conjuncts with them, so a text set in
+# it sets those in Noto (the Devanagari, Vedic Extensions and Devanagari Extended blocks)
+_DEVANAGARI = (
+    '(name: "Noto Sans Devanagari",'
+    ' covers: regex("[\\u{900}-\\u{97f}\\u{1cd0}-\\u{1cff}\\u{a8e0}-\\u{a8ff}]")), '
+)
 _SANS = ("Noto Sans", "Noto Sans Hebrew")  # Typst's own fallback sets Hebrew in a serif
 # CSS's and Pango's generic families, as faces ManimGX ships (lowercase keys)
 _GENERIC: dict[str, tuple[str, ...]] = {
@@ -639,7 +645,12 @@ def _fonts(font: str) -> str:
     and then ManimGX's default face (for a family no font has, or a character it lacks).
     Typst falls back among ManimGX's fonts after them."""
     families = _GENERIC.get(font.lower(), (font, DEFAULT_FONT))
-    return f"({''.join(f'{typst_string(f)}, ' for f in dict.fromkeys(families))})"
+    return "({})".format(
+        "".join(
+            (_DEVANAGARI if f == DEFAULT_FONT else "") + f"{typst_string(f)}, "
+            for f in dict.fromkeys(families)
+        )
+    )
 
 
 def _rules(text: str) -> str:
